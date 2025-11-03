@@ -1,0 +1,75 @@
+Q1- Explain why Windows and Linux implement multiple locking mechanisms. Describe the circumstances under which they use spinlocks, mutex locks, semaphores, and condition variables. In each case, explain why the mechanism is needed.
+
+Answer: 
+    Because Windows and Linux each use multiple forms of synchronization (locking) in order
+    to allow the appropriate trade-off between performance and resource utilization depending on 
+    the situation, they both support spinlocks, mutex locks, semaphores, and condition variables. 
+    When a thread waits only briefly for another thread to release a resource and/or other threads will
+    not have an extended wait, such as within interrupt handlers or with respect to a critical
+    section that executes quickly, spinlocks can be beneficial since a spinlock allows a thread to 
+    continue running the CPU while it checks for whether the resource is available, thereby 
+    reducing the amount of overhead associated with the context switch between two threads. The
+    primary time that a mutex lock should be used is when a thread may experience a longer wait
+    for the resource, as a mutex lock puts the thread to sleep until the resource is released 
+    and then wakes up the thread when the resource is available; this reduces the amount of CPU 
+    resources wasted by the sleeping thread(s). A semaphore is useful when you wish to limit how 
+    many threads can access a resource at the same time or you need to synchronize multiple threads
+    and there are multiple instances of the resource. When threads do not simply wish to wait
+    for a lock but instead wait for a specific condition to occur before proceeding with
+    execution, a condition variable is required. This allows the most efficient signaling
+    possible between threads while eliminating the potential for busy-waiting among threads.
+Q2- Describe what changes would be necessary to the producer and consumer processes in Figure 7.1 and Figure 7.2 so that a mutex lock could be used instead of a binary semaphore.
+
+Answer: 
+    To implement a mutex lock as a replacement for a binary semaphore in the producer-consume
+    problem, you will have to implement other synchronization mechanisms because a mutex does not
+    address the full/empty conditions, it only addresses the mutual exclusion aspect. To address
+   the full/empty conditions, you can implement condition variables. A producer would acquire the
+    mutex, determine whether the buffer was full (using a condition variable) and wait until the buffer 
+    is no longer full, then produce an item on the buffer, indicate to the consumer there is at
+    least one item on the buffer, and finally, release the mutex. A consumer would do the same thing 
+    except with respect to determining when the buffer is empty (and waiting), consuming an item 
+    from the buffer, indicating to the producer there is free space on the buffer, and releasing 
+    the mutex. The primary difference between this example and a binary semaphore is that you will
+    need a mutex for mutual exclusion and condition variables to synchronize for buffer states, while
+     a binary semaphore would be able to handle all synchronization for you.
+Q3- Describe how deadlock is possible with the dining-philosophers problem.
+
+Answer: 
+    A deadlock occurs when every philosopher picks up his/her left fork at the same time.
+    Then every philosopher will wait for his/her right fork to be free. Each philosopher has
+    one fork that he/she needs, but the other philosopher has it. No philosopher can take
+    his/her second fork; nor can any philosopher release his/her first fork because they are
+    all waiting for their second fork. Thus a circular wait occurs. The fourth philosopher
+    holds the last fork and is waiting for the first fork; this is the last link in the circle. 
+    The deadlocks meet the four deadlock criteria as follows:
+
+    Mutual Exclusion: Only one philosopher may hold a fork at any given time.
+    Hold and Wait: A philosopher may have one fork and still need another fork before he/she can continue with his/her meal.
+    No Preemption: A philosopher may not force someone else to give him/her a fork.
+    Circular Wait: There is an order in which the philosophers wait for forks. If philosopher number 0 is waiting for fork number 1, then philosopher number 1 is waiting for fork number 2, etc., until we reach the fourth philosopher who is waiting for the first fork.
+Q4- Coding assignment. Submit your GitHub link as your answer. 
+Problem:
+
+    We have two philosophers (Phil 0 and Phil 1) sitting at a table.
+
+    There are two forks, one between each pair of philosophers.
+
+    Each philosopher needs two forks to eat, but the forks are shared between them.
+
+    The philosophers alternate between thinking and eating:
+
+        A philosopher thinks for a while (simulated by sleep()).
+
+        A philosopher eats for a while (by acquiring both forks).
+
+    We need to avoid deadlock while ensuring that both philosophers can eat.
+
+    Requirements:
+
+        Use two mutex locks or semaphores to ensure mutual exclusion in accessing forks.
+
+        Implement deadlock-free synchronization for the two philosophers.
+
+
+    Answer: See Q4.py
